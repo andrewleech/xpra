@@ -23,6 +23,8 @@ The sessions do not require any specific `bind` command line options: the defaul
 ## Builtin SSH Server
 This mode can be used to enable SSH connections on servers that do not include an SSH server by default (ie: MS Windows servers), or to use SSH authentication and encryption but without allowing full shell logins via SSH on the server system. (as the connection can only be used to connect to the xpra server)
 
+The builtin SSH server is implemented using [paramiko](http://www.paramiko.org/).
+
 This mode can be used with plain TCP sockets which end up being upgraded to SSH. The server also supports the `bind-ssh` option: these sockets will only allow SSH connections. ie:
 ```
 xpra seamless --bind-ssh=0.0.0.0:10000 --start=xterm
@@ -41,8 +43,8 @@ For details, see [#1920](https://github.com/Xpra-org/xpra/issues/1920), use the 
 
 ## Client
 
-The client can either use the builtin ssh client (based on [paramiko](http://www.paramiko.org/)), or an external tool. \
-This can be configured using the `ssh` command line option. The default setting is `auto` which will use `paramiko` if it is present and fallback to the platform's default external tool when it is not.
+The client can either use the builtin ssh client (based on [asyncssh](https://github.com/ronf/asyncssh)), or an external tool. \
+This can be configured using the `ssh` command line option. The default setting is `auto` which will use the builtin client if `asyncssh` is present and fallback to the platform's default external tool when it is not.
 
 On most platforms the default external tool is the `ssh` command, but on MS Windows it is putty `plink`.
 
@@ -57,13 +59,18 @@ The `--exit-ssh` switch controls whether the SSH transport is killed when the cl
 ### `plink`
 On MS Windows, the installer will bundle the [tortoisesvn](https://tortoisesvn.net/) version of [PuTTY plink](https://www.chiark.greenend.org.uk/~sgtatham/putty/latest.html) which includes a more user-friendly GUI for host key confirmation and password input.
 
-### [paramiko](http://www.paramiko.org/)
+### Builtin SSH Client (asyncssh)
 
-This backend is built into the client connection code and provides better diagnostics (using the `--debug=ssh` switch), and it provides a GUI for confirming host keys, entering key passphrases or passwords.\
-The downside is that since it does not use OpenSSH at all, it does not have the same flexibility, it may require re-confirmation of known hosts, and it may not support all the configuration options normally used with OpenSSH.
+This backend is built into the client connection code and provides better diagnostics (using the `--debug=ssh` switch), and it provides a GUI for confirming host keys, entering key passphrases or passwords.
 
-Paramiko can accept configuration options in the command line.
-After `--ssh=paramiko`, add a double-colon `:` and then one or more of the available options:
+The builtin client supports standard OpenSSH configuration files (`~/.ssh/config`) including:
+* **ProxyJump**: Multi-hop SSH tunneling through intermediate hosts (see [#3745](https://github.com/Xpra-org/xpra/issues/3745))
+* **ProxyCommand**: Custom proxy commands
+* **IdentityFile**: SSH key specifications
+* Most standard SSH config options
+
+The builtin client can accept configuration options in the command line.
+After `--ssh=paramiko` (kept for backward compatibility), add a double-colon `:` and then one or more of the available options:
 * `auth`: Specify the authentication methods used, in the order that they will be used.
   Available values: `agent`, `key`, `password`, `none`
   e.g.: `--ssh=paramiko:auth=agent+key`
@@ -72,6 +79,28 @@ After `--ssh=paramiko`, add a double-colon `:` and then one or more of the avail
   e.g.: `--ssh=paramiko:stricthostkeychecking=no`
 
 Multiple options can be given as a comma-separated string, e.g.: `--ssh=paramiko:auth=agent+key,stricthostkeychecking=no`
+
+#### ProxyJump / Multi-Hop Tunneling
+
+The builtin SSH client now supports ProxyJump for connecting through intermediate hosts. Simply configure it in your `~/.ssh/config`:
+
+```
+Host target-server
+    HostName 192.168.1.100
+    ProxyJump user@bastion-host.example.com
+```
+
+Then connect normally:
+```
+xpra attach ssh://target-server/
+```
+
+You can also specify comma-separated hosts for multi-hop tunneling:
+```
+Host target-server
+    HostName 192.168.1.100
+    ProxyJump user@jump1.example.com,user@jump2.example.com
+```
 
 ### passwords
 

@@ -231,6 +231,7 @@ class ApplicationWindow:
     def parse_ssh(self) -> None:
         ssh_cmd = parse_ssh_option(self.config.ssh)[0].strip().lower()
         self.is_putty = ssh_cmd.endswith("plink") or ssh_cmd.endswith("plink.exe")
+        # "paramiko" now uses asyncssh backend
         self.is_paramiko = ssh_cmd.startswith("paramiko")
 
     def create_window_with_config(self) -> None:
@@ -782,6 +783,7 @@ class ApplicationWindow:
             ssh_cmd = parse_ssh_option(self.config.ssh)
             ssh_cmd_0 = ssh_cmd[0].strip().lower()
             self.is_putty = ssh_cmd_0.endswith("plink") or ssh_cmd_0.endswith("plink.exe")
+            # "paramiko" now uses asyncssh backend
             self.is_paramiko = ssh_cmd_0 == "paramiko"
             full_ssh = ssh_cmd[:]
             full_ssh += get_ssh_args(params, ssh_cmd)

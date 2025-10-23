@@ -95,7 +95,7 @@ for package_name, deps in dependencies.items():
                 # cairo, why?
                 "lzo2",
                 # could this be due to outdated dependencies?
-                # paramiko and pyu2f work just fine without it:
+                # asyncssh, paramiko and pyu2f work just fine without it:
                 "python-six",
                 # libcurl may use them, instead we only rely on the OS:
                 "ca-certificates",

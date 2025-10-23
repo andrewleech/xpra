@@ -112,8 +112,10 @@ Depends: ${misc:Depends}, ${python3:Depends}, ${shlibs:Depends}
 Recommends: ${qrcode:Depends}
 # text packet compression:
         ,${brotli:Depends}
-# ssh transport:
+# ssh transport (client uses asyncssh, server uses paramiko):
+        ,python3-asyncssh
         ,python3-paramiko
+        ,python3-bcrypt
         ,python3-dnspython
 # AES encryption:
         ,python3-cryptography

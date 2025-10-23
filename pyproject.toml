@@ -55,6 +55,8 @@ gui = [
 ]
 cli = [
     # network features:
+    "asyncssh",
+    "bcrypt",
     "paramiko",
     "pyopenssl",
     "cryptography",

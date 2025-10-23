@@ -27,7 +27,8 @@ def debug(msg: str, *args) -> None:
 
 def connect_to_ssh(display_desc: dict[str, Any], opts, debug_cb=noop, ssh_fail_cb=noop):
     if display_desc.get("is_paramiko", False):
-        from xpra.net.ssh.paramiko.client import connect_to
+        # "is_paramiko" now uses asyncssh backend for better ProxyJump support
+        from xpra.net.ssh.asyncssh.client import connect_to
         conn = connect_to(display_desc)
     else:
         from xpra.net.ssh import exec_client

@@ -534,7 +534,7 @@ if [ "${ZIP_MODULES}" == "1" ]; then
 	else
 		zip --move -ur library.zip test unittest gssapi pynvml ldap ldap3 pyu2f sqlite3 psutil
 	fi
-	zip --move -ur library.zip OpenGL encodings future paramiko html \
+	zip --move -ur library.zip OpenGL encodings future asyncssh paramiko html \
 			pyasn1 asn1crypto async_timeout \
 			certifi OpenSSL pkcs11 keyring \
 			ifaddr pyaes browser_cookie3 service_identity \

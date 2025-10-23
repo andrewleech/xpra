@@ -605,18 +605,21 @@ def get_ssh_display_attributes(args, ssh_option="auto") -> dict[str, Any]:
     ssh = parse_ssh_option(ssh_option)
     ssh_cmd = ssh[0].lower()
     is_putty = ssh_cmd.endswith("plink") or ssh_cmd.endswith("plink.exe")
+    # "paramiko" now uses asyncssh backend
     is_paramiko = ssh_cmd.split(":")[0] == "paramiko"
     agent_forwarding = envbool("XPRA_SSH_AGENT", "-A" in ssh)
     desc: dict[str, Any] = {}
     if is_paramiko:
         ssh[0] = "paramiko"
         desc["is_paramiko"] = is_paramiko
-        paramiko_config = {}
+        asyncssh_config = {}
         if ssh_option.find(":") > 0:
-            paramiko_config = parse_simple_dict(ssh_option.split(":", 1)[1])
-            desc["paramiko-config"] = paramiko_config
-        agent_forwarding |= paramiko_config.get("agent", "yes").lower() in TRUE_OPTIONS
-        paramiko_config["agent"] = str(agent_forwarding)
+            asyncssh_config = parse_simple_dict(ssh_option.split(":", 1)[1])
+            # Store as both paramiko-config (backward compat) and asyncssh-config
+            desc["paramiko-config"] = asyncssh_config
+            desc["asyncssh-config"] = asyncssh_config
+        agent_forwarding |= asyncssh_config.get("agent", "yes").lower() in TRUE_OPTIONS
+        asyncssh_config["agent"] = str(agent_forwarding)
     elif is_putty:
         desc["is_putty"] = True
     desc["agent"] = agent_forwarding
